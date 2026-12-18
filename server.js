@@ -46,7 +46,10 @@ const pool = new Pool({
   connectionString: DATABASE_URL,
   ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
   max: 10,
+  connectionTimeoutMillis: 15000, // fail loudly instead of hanging on a wrong host
+  query_timeout: 20000,
 });
+pool.on("error", e => console.error("PostgreSQL pool error:", e.message));
 
 const SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS users (
@@ -464,8 +467,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+console.log("HaulLane starting: connecting to PostgreSQL (Supabase)...");
 init()
   .then(() => {
+    console.log("Database connected, schema ready.");
     server.listen(PORT, HOST, () => {
       console.log(`HaulLane (PostgreSQL/Supabase) server: http://${HOST}:${PORT}`);
       console.log("Database: Supabase PostgreSQL via DATABASE_URL");
