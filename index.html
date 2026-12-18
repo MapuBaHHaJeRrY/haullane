@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>HaulLane — Auto Transport Suite (Production)</title>
+<style>
+:root{
+  --bg:#edf0f5;--card:#ffffff;--card2:#f6f8fb;--ink:#14213a;--muted:#66738c;
+  --line:#dde3ee;--navy:#0e1e3d;--navy2:#16305e;--accent:#f59e0b;--accent-ink:#7c4a03;
+  --blue:#2563eb;--blue-bg:#e8effd;--green:#0e9f6e;--green-bg:#e2f5ec;
+  --red:#dc2626;--red-bg:#fde8e8;--amber-bg:#fdf0d5;--radius:14px;
+  --shadow:0 2px 10px rgba(14,30,61,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1220;--card:#141e33;--card2:#1a2742;--ink:#e8edf7;--muted:#97a3bc;
+  --line:#26334f;--navy:#0a1730;--navy2:#12264d;--blue-bg:#1b2f57;--green-bg:#123528;
+  --red-bg:#3d1a1a;--amber-bg:#3a2c10;--accent-ink:#fbbf24;--shadow:0 2px 10px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input:not([type=checkbox]),select,textarea{min-height:40px}
+a{color:var(--blue)}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(120deg,var(--navy),var(--navy2));
+  color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 180px}
+.brand>div{min-width:0}
+@media(max-width:640px){
+  .topbar{gap:8px;padding:10px 12px}
+  .brand{flex:1 1 auto}
+  .brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .btn-download{order:3;flex:1 1 100%;justify-content:center}
+}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#1a1205;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0}
+.brand h1{font-size:18px;line-height:1.15;letter-spacing:.2px}
+.brand .sub{font-size:11.5px;opacity:.8}
+.demo-pill{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.5);
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.lang-toggle{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.lang-toggle button{border:0;background:transparent;color:#dbe4f5;padding:6px 13px;border-radius:999px;
+  font-size:13px;font-weight:700;min-height:34px;min-width:44px}
+.lang-toggle button.on{background:#fff;color:var(--navy)}
+.btn-download{background:var(--accent);color:#1a1205;border:0;border-radius:10px;padding:9px 14px;
+  font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.btn-download:active{transform:translateY(1px)}
+
+/* Layout */
+.wrap{max-width:1060px;margin:0 auto;padding:16px 14px 8px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.hero h2{font-size:19px;margin-bottom:6px}
+.hero p{font-size:13.5px;color:var(--muted);line-height:1.5}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center;font-size:12px;font-weight:600}
+.flow span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.flow i{color:var(--muted);font-style:normal}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+h2.section{font-size:20px;margin:4px 0 4px}
+p.section-sub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.grid.wide{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px;box-shadow:var(--shadow)}
+.card h3{font-size:15.5px;margin-bottom:8px}
+.muted{color:var(--muted)} .small{font-size:12.5px} .tiny{font-size:11.5px}
+
+/* Order cards */
+.order-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
+.order-id{font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.4px}
+.vehicle{font-size:16.5px;font-weight:750;line-height:1.25}
+.vin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--muted);word-break:break-all}
+.route{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13.5px;font-weight:600;flex-wrap:wrap}
+.route .arrow{color:var(--accent);font-weight:800}
+.route .city small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.meta-row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:6px 0}
+.meta-row b{color:var(--ink)}
+.price{font-size:19px;font-weight:800}
+.per-mile{font-size:12px;color:var(--muted);font-weight:600}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  font-size:11.5px;font-weight:750;white-space:nowrap}
+.b-posted{background:var(--blue-bg);color:var(--blue)}
+.b-booked{background:var(--amber-bg);color:var(--accent-ink)}
+.b-assigned{background:var(--amber-bg);color:var(--accent-ink)}
+.b-picked{background:#e6e2fb;color:#5b4bc4}
+@media(prefers-color-scheme:dark){.b-picked{background:#2a2450;color:#b7adff}}
+.b-delivered{background:var(--green-bg);color:var(--green)}
+.b-invoiced{background:var(--amber-bg);color:var(--accent-ink)}
+.b-paid{background:var(--green-bg);color:var(--green)}
+.b-overdue{background:var(--red-bg);color:var(--red)}
+.b-sent{background:var(--blue-bg);color:var(--blue)}
+.b-unpaid{background:var(--amber-bg);color:var(--accent-ink)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:700;
+  font-size:14px;min-height:44px;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#1a1205}
+.btn.success{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{background:var(--red-bg);border-color:transparent;color:var(--red)}
+.btn.block{width:100%}
+.btn.small-btn{padding:7px 12px;min-height:38px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-row .btn{flex:1;min-width:120px}
+
+/* Forms */
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=tel],select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+textarea{min-height:70px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .sm-full{grid-column:1/-1}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:13px;background:var(--card2)}
+legend{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:0 6px}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:9px 6px;font-weight:700;
+  font-size:13px;color:var(--muted);min-height:40px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.seg button.on.bad{background:var(--red-bg);color:var(--red)}
+.seg button.on.good{background:var(--green-bg);color:var(--green)}
+
+/* Pipeline */
+.pipe-group{margin-bottom:18px}
+.pipe-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;
+  letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.pipe-title .count{background:var(--navy2);color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);
+  padding:26px 16px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5}
+.assign-row{display:flex;gap:8px;margin-top:11px}
+.assign-row select{flex:1}
+
+/* Driver */
+.driver-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{flex:1 1 150px;border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:9px 14px;font-weight:700;font-size:13px;min-height:42px}
+.info-box a{display:inline-block;padding:7px 4px;min-height:34px}
+.chip.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.info-box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:11px}
+.info-box h4{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.info-box .name{font-weight:750;font-size:15px}
+.info-box p{font-size:13.5px;line-height:1.55}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.photos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.sig-wrap{border:1.5px dashed var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.sig-wrap canvas{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.45;padding:8px 0}
+.checkline .dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:800;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.checkline.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:14px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.stat .v{font-size:25px;font-weight:800;line-height:1.1}
+.stat .l{font-size:12px;color:var(--muted);font-weight:650;margin-top:3px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 34px;gap:9px;align-items:center;font-size:12.5px;margin:8px 0}
+.bar-track{height:10px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:99px;transition:width .35s}
+.feed{list-style:none}
+.feed li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.feed li:last-child{border-bottom:0}
+.feed .when{color:var(--muted);font-size:11.5px;white-space:nowrap;padding-top:2px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+  padding:8px 6px;border-bottom:1px solid var(--line)}
+table.tbl td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl tr:last-child td{border-bottom:0}
+.tbl-scroll{overflow-x:auto}
+
+/* Bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);
+  border-top:1px solid var(--line);display:flex;
+  padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottomnav button{flex:1;border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;min-height:52px}
+.bottomnav button svg{width:21px;height:21px}
+.bottomnav button.on{color:var(--blue);background:var(--blue-bg)}
+@media(min-width:900px){
+  .bottomnav{left:50%;right:auto;transform:translateX(-50%);bottom:16px;border:1px solid var(--line);
+    border-radius:16px;box-shadow:0 10px 30px rgba(14,30,61,.18);padding:6px}
+  .bottomnav button{flex:none;padding:7px 16px;font-size:12px}
+}
+
+/* Modal + toast */
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(8,15,32,.62);
+  align-items:flex-end;justify-content:center;padding:0}
+.modal.open{display:flex}
+.modal-sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;
+  border-radius:18px 18px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.modal{align-items:center;padding:20px}.modal-sheet{border-radius:18px}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.modal-head h3{font-size:17px}
+.x-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card2);
+  font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.doc{background:#fff;color:#16213a;border:1px solid #d7deeb;border-radius:12px;padding:18px;font-size:13.5px;line-height:1.55}
+.doc h4{font-size:16px;margin-bottom:2px}
+.doc .doc-sub{color:#66738c;font-size:12px;margin-bottom:12px}
+.doc table{width:100%;border-collapse:collapse;margin:10px 0}
+.doc td{padding:6px 4px;border-bottom:1px solid #e6ebf4;vertical-align:top}
+.doc td:first-child{color:#66738c;width:38%;font-weight:600}
+.doc img.sig-img{max-width:220px;height:64px;object-fit:contain;border-bottom:1px solid #b9c4da}
+.doc .photos img{width:76px;height:76px}
+video.scan{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px);background:#16213a;color:#fff;padding:12px 18px;border-radius:12px;
+  font-size:13.5px;font-weight:650;z-index:200;opacity:0;pointer-events:none;transition:all .25s;
+  max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)} .toast.error{background:var(--red)}
+.steps{counter-reset:st;list-style:none}
+.steps li{counter-increment:st;display:flex;gap:11px;padding:9px 0;font-size:13.5px;line-height:1.5;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--navy2);
+  color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.hidden{display:none!important}
+.login-overlay{position:fixed;inset:0;z-index:300;background:linear-gradient(140deg,var(--navy),var(--navy2));
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--card);color:var(--ink);border-radius:18px;padding:28px 24px;width:100%;max-width:380px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-card h2{font-size:22px;margin-bottom:4px}
+.login-card p{color:var(--muted);font-size:13.5px;margin-bottom:18px;line-height:1.5}
+.login-card label{display:block;font-size:12.5px;font-weight:700;margin:12px 0 5px}
+.login-card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.login-card button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:var(--accent);
+  color:#1a1205;font-weight:800;font-size:15px}
+.login-err{color:var(--red);font-size:13px;font-weight:650;margin-top:12px;min-height:18px}
+.login-demo{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.7;background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+</style>
+</head>
+<body>
+
+<div class="login-overlay hidden" id="login-overlay">
+  <div class="login-card">
+    <h2>HaulLane</h2>
+    <p id="login-sub">Войдите, чтобы работать с общей базой данных компании.</p>
+    <label for="login-user" id="login-user-label">Логин</label>
+    <input id="login-user" autocomplete="username" autocapitalize="none">
+    <label for="login-pass" id="login-pass-label">Пароль</label>
+    <input id="login-pass" type="password" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()" id="login-btn">Войти</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-demo" id="login-demo"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">H</div>
+    <div>
+      <h1>HaulLane</h1>
+      <div class="sub" id="brand-sub">Auto Transport Suite</div>
+    </div>
+    <span class="demo-pill" id="demo-pill">LIVE DB</span>
+  </div>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="lang-ru" onclick="setLang('ru')">RU</button>
+    <button id="lang-en" onclick="setLang('en')">EN</button>
+  </div>
+  <button class="btn-download" onclick="logout()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+    <span id="download-label">Выйти</span>
+  </button>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 id="modal-title"></h3>
+      <button class="x-btn" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
+
+<script>
+"use strict";
+/* ================= Storage: server database via API =================
+   All data lives in PostgreSQL on Supabase (see server.js),
+   see server.js). Every device sees the same orders; changes sync
+   automatically and other open screens refresh every 15 seconds. */
+var currentUser = null;
+var stateVersion = 0;
+var saveTimer = null, saveInFlight = false, saveQueued = false;
+function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({"Content-Type":"application/json"}, opts.headers || {});
+  opts.credentials = "same-origin";
+  return fetch(path, opts).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(body){
+      return {status: r.status, body: body};
+    });
+  });
+}
+function applyServerState(state, user){
+  data = state; stateVersion = state.version || 0;
+  if(user) currentUser = user;
+}
+function showLogin(){
+  var ru = lang === "ru";
+  document.getElementById("login-sub").textContent = ru
+    ? "Войдите, чтобы работать с общей базой данных компании."
+    : "Sign in to work with the shared company database.";
+  document.getElementById("login-user-label").textContent = ru ? "Логин" : "Username";
+  document.getElementById("login-pass-label").textContent = ru ? "Пароль" : "Password";
+  document.getElementById("login-btn").textContent = ru ? "Войти" : "Sign in";
+  document.getElementById("login-demo").innerHTML = ru
+    ? "Демо-доступы (смените перед боевой работой):<br>admin / admin123 · dispatcher / dispatch123<br>driver / driver123 · shipper / shipper123"
+    : "Demo logins (change before real use):<br>admin / admin123 · dispatcher / dispatch123<br>driver / driver123 · shipper / shipper123";
+  document.getElementById("login-overlay").classList.remove("hidden");
+}
+function hideLogin(){ document.getElementById("login-overlay").classList.add("hidden"); }
+function doLogin(){
+  var u = document.getElementById("login-user").value.trim();
+  var p = document.getElementById("login-pass").value;
+  var err = document.getElementById("login-err");
+  err.textContent = "";
+  api("/api/login", {method:"POST", body: JSON.stringify({username:u, password:p})})
+    .then(function(r){
+      if(r.status !== 200){ err.textContent = lang==="ru" ? "Неверный логин или пароль" : "Invalid username or password"; return; }
+      return boot();
+    })
+    .catch(function(){ err.textContent = lang==="ru" ? "Сервер недоступен" : "Server unavailable"; });
+}
+function logout(){
+  api("/api/logout", {method:"POST", body:"{}"}).then(function(){
+    currentUser = null; showLogin();
+  });
+}
+function boot(){
+  return api("/api/state").then(function(r){
+    if(r.status === 401){ showLogin(); return; }
+    if(r.status !== 200) throw new Error("state load failed");
+    hideLogin();
+    applyServerState(r.body.state, r.body.user);
+    ui.tab = defaultTab();
+    setLang(lang);
+  }).catch(function(){ showLogin(); });
+}
+function defaultTab(){
+  if(!currentUser) return "portal";
+  if(currentUser.role === "driver") return "driver";
+  if(currentUser.role === "shipper") return "portal";
+  return "dispatch";
+}
+function visibleTabs(){
+  if(!currentUser) return TABS;
+  if(currentUser.role === "driver") return ["driver","analytics"];
+  if(currentUser.role === "shipper") return ["portal","loadboard"];
+  return TABS;
+}
+/* Poll for changes made on other devices */
+setInterval(function(){
+  if(!currentUser || saveInFlight || saveTimer || document.hidden) return;
+  if(ui.tab === "driver" && (ui.sigDirty || ui.photos.length)) return; // don't clobber inspection in progress
+  api("/api/state").then(function(r){
+    if(r.status === 401){ currentUser = null; showLogin(); return; }
+    if(r.status === 200 && r.body.state.version !== stateVersion){
+      applyServerState(r.body.state, r.body.user);
+      render();
+    }
+  }).catch(function(){});
+}, 15000);
+
+/* ================= i18n ================= */
+var L = {
+ru:{
+  brandSub:"Комплект для перевозки автомобилей", download:"Скачать копию базы данных",
+  heroTitle:"HaulLane — перевозка автомобилей от заказа до оплаты",
+  heroText:"Production-версия: шесть модулей на одной серверной базе данных — диспетчер, водитель и заказчик видят одни и те же заказы в реальном времени. Пройдите весь сценарий: создайте заказ в портале, забронируйте его на loadboard, назначьте водителя, оформите pickup и delivery с инспекцией и подписью — инвойс создастся сам.",
+  flow:["Портал","Loadboard","Диспетчерская","Водитель","Инвойсы","Аналитика"],
+  tryFlow:"Начать сценарий", howShow:"Где лежит база данных",
+  nav:{portal:"Портал",loadboard:"Loadboard",dispatch:"Диспетчер",driver:"Водитель",invoices:"Инвойсы",analytics:"Аналитика"},
+  status:{posted:"На loadboard",booked:"Забронирован",assigned:"Водитель назначен",picked:"Забран (pickup)",delivered:"Доставлен",invoiced:"Инвойс выставлен",paid:"Оплачен"},
+  portalTitle:"Портал заказчика / брокера", portalSub:"Создайте заказ на перевозку автомобиля — он сразу появится на loadboard для перевозчиков.",
+  newOrder:"Новый заказ", vehicle:"Автомобиль", year:"Год", make:"Марка", model:"Модель", vin:"VIN (17 символов)",
+  pickup:"Pickup — откуда забирать", delivery:"Delivery — куда везти",
+  placeName:"Название места (аукцион, дилер, частное лицо)", city:"Город", state:"Штат", address:"Адрес",
+  contact:"Контактное лицо", phone:"Телефон", date:"Дата", window:"Окно времени (напр. 9:00–17:00)",
+  price:"Цена перевозки, $", miles:"Расстояние, миль", notes:"Примечания",
+  createOrder:"Создать заказ и опубликовать", myOrders:"Мои заказы", noOrders:"Заказов пока нет. Создайте первый выше.",
+  orderCreated:"Заказ создан и опубликован на loadboard",
+  fillRequired:"Заполните обязательные поля: автомобиль, города pickup/delivery и цену",
+  vinHint:"VIN должен быть длиной 17 символов (можно оставить пустым — водитель введёт при pickup)",
+  loadboardTitle:"Loadboard — открытые грузы", loadboardSub:"Перевозчик бронирует груз. После брони заказ уходит в диспетчерскую для назначения водителя.",
+  book:"Забронировать груз", bookedMsg:"Груз забронирован — теперь назначьте водителя в диспетчерской",
+  noLoads:"Открытых грузов нет. Создайте заказ в портале заказчика.",
+  perMile:"/миля", mi:"миль", pickupOn:"Pickup", deliverBy:"Доставка до",
+  dispatchTitle:"Диспетчерская (Carrier TMS)", dispatchSub:"Пайплайн грузов от брони до оплаты. Назначьте водителя — груз появится в приложении водителя.",
+  assignDriver:"Назначить водителя", selectDriver:"— выберите водителя —", assignedMsg:"Водитель назначен",
+  driverLabel:"Водитель", viewBol:"eBOL", details:"Детали",
+  pipe:{posted:"Новые / на loadboard",booked:"Забронированы",assigned:"Назначены водителю",picked:"В пути (picked up)",delivered:"Доставлены",invoiced:"Инвойсы",paid:"Оплачены"},
+  emptyGroup:"Пусто",
+  driverTitle:"Приложение водителя", driverSub:"Выберите груз, проверьте автомобиль и VIN, сделайте инспекцию с фото и соберите подпись.",
+  noDriverLoads:"Нет грузов, назначенных водителю. Забронируйте груз на loadboard и назначьте водителя в диспетчерской.",
+  vehicleInfo:"Enter Vehicle Info", scanVin:"Сканировать VIN камерой", saveVehicle:"Сохранить данные авто",
+  vehicleSaved:"Данные автомобиля сохранены", vinScanned:"VIN отсканирован",
+  scanUnsupported:"Сканирование штрихкода недоступно в этом браузере — введите VIN вручную ниже.",
+  scanTitle:"Сканирование VIN", scanHint:"Наведите камеру на штрихкод VIN на торпедо или стойке двери.",
+  scanStop:"Закрыть камеру", cameraDenied:"Нет доступа к камере. Введите VIN вручную.",
+  pickupInfo:"Pickup Information", deliveryInfo:"Delivery Information",
+  inspectionPickup:"Инспекция при получении (pickup)", inspectionDelivery:"Инспекция при доставке (delivery)",
+  condition:"Состояние автомобиля", condOk:"Без повреждений", condDamage:"Есть повреждения",
+  damageNotes:"Описание повреждений (обязательно при повреждениях)",
+  addPhotos:"Добавить фото инспекции", photosCount:"фото",
+  signature:"Подпись", signerName:"Имя печатными буквами", clearSig:"Очистить подпись",
+  signHere:"Подпишите пальцем в рамке ниже",
+  confirmPickup:"Подтвердить pickup", confirmDelivery:"Подтвердить delivery",
+  needSig:"Нужна подпись и имя печатными буквами", needDamage:"Опишите повреждения",
+  pickupDone:"Pickup подтверждён. Груз в пути.", deliveryDone:"Доставка подтверждена. Инвойс создан автоматически.",
+  checklist:{vehicle:"Автомобиль и VIN проверены",photos:"Фото инспекции добавлены",sig:"Подпись получена"},
+  openBol:"Электронный BOL (eBOL)", downloadBol:"Скачать eBOL (.html)",
+  invoicesTitle:"Инвойсы", invoicesSub:"Инвойс создаётся автоматически при подтверждении доставки. Отправьте его и отметьте оплату.",
+  invoice:"Инвойс", amount:"Сумма", issued:"Выставлен", due:"Срок оплаты", overdue:"Просрочен",
+  invStatus:{unpaid:"Не отправлен",sent:"Отправлен",paid:"Оплачен"},
+  sendInvoice:"Отправить инвойс", markPaid:"Отметить оплаченным", invoiceSent:"Инвойс отправлен заказчику",
+  invoicePaid:"Инвойс оплачен", downloadInvoice:"Скачать инвойс (.html)", noInvoices:"Инвойсов пока нет — они появятся после доставки груза.",
+  analyticsTitle:"Аналитика", analyticsSub:"Сводка по грузам, выручке и активности команды.",
+  statOrders:"Всего заказов", statActive:"Активных грузов", statRevenue:"Выручка (оплачено)", statPending:"Ожидает оплаты",
+  byStatus:"Грузы по статусам", driversTitle:"Водители", driverLoads:"грузов", activity:"Лента событий",
+  resetDemo:"Сбросить демо-данные", resetConfirm:"Сбросить демо к исходным данным?", resetDone:"Демо сброшено",
+  showTitle:"Где лежит база данных",
+  showSteps:[
+    "База данных — PostgreSQL в облаке Supabase. В ней таблицы: заказы, водители, инвойсы, пользователи, сессии и лента событий. Сервер компании подключается к ней по защищённому соединению.",
+    "Диспетчер, водитель и заказчик входят под своими логинами с разных устройств и видят одни и те же данные. Изменения подтягиваются автоматически каждые 15 секунд.",
+    "Фото инспекции и подписи хранятся внутри записей заказов в той же базе. Следующий этап — вынести фото в Supabase Storage.",
+    "Резервные копии базы делает сам Supabase, а кнопка в Аналитике скачивает JSON-экспорт всех данных (только admin)."
+  ],
+  downloadDone:"Резервная копия базы данных скачивается",
+  bolTitle:"Bill of Lading (eBOL)", bolSub:"Электронная накладная · HaulLane",
+  invDocTitle:"Invoice", invDocSub:"Счёт за перевозку автомобиля · HaulLane",
+  fOrder:"Заказ", fVehicle:"Автомобиль", fVin:"VIN", fPickup:"Pickup", fDelivery:"Delivery",
+  fPrice:"Цена перевозки", fDriver:"Водитель", fStatus:"Статус",
+  fPickupSig:"Подпись при pickup", fDeliverySig:"Подпись при delivery",
+  fCondition:"Состояние", fDamage:"Повреждения", fPhotos:"Фото инспекции",
+  notSigned:"— ещё не подписано —", none:"нет",
+  orderDetails:"Детали заказа", close:"Закрыть",
+  demoNote:"Данные хранятся в PostgreSQL на Supabase. Кнопка выше скачивает JSON-экспорт базы (только admin).",
+  contactLine:"Контакт", notesLine:"Примечания"
+},
+en:{
+  brandSub:"Auto Transport Suite", download:"Download database backup",
+  heroTitle:"HaulLane — auto transport from order to payment",
+  heroText:"Production version: six modules on one server database — dispatch, driver and shipper see the same orders in real time. Walk the full flow: create an order in the shipper portal, book it on the loadboard, assign a driver, complete pickup and delivery with inspection and signature — the invoice is created automatically.",
+  flow:["Portal","Loadboard","Dispatch","Driver app","Invoices","Analytics"],
+  tryFlow:"Start the walkthrough", howShow:"Where the database lives",
+  nav:{portal:"Portal",loadboard:"Loadboard",dispatch:"Dispatch",driver:"Driver",invoices:"Invoices",analytics:"Analytics"},
+  status:{posted:"On loadboard",booked:"Booked",assigned:"Driver assigned",picked:"Picked up",delivered:"Delivered",invoiced:"Invoiced",paid:"Paid"},
+  portalTitle:"Shipper / Broker Portal", portalSub:"Create a vehicle transport order — it appears on the loadboard for carriers right away.",
+  newOrder:"New order", vehicle:"Vehicle", year:"Year", make:"Make", model:"Model", vin:"VIN (17 characters)",
+  pickup:"Pickup location", delivery:"Delivery location",
+  placeName:"Place name (auction, dealer, private party)", city:"City", state:"State", address:"Address",
+  contact:"Contact person", phone:"Phone", date:"Date", window:"Time window (e.g. 9 AM–5 PM)",
+  price:"Transport price, $", miles:"Distance, miles", notes:"Notes",
+  createOrder:"Create order & post to loadboard", myOrders:"My orders", noOrders:"No orders yet. Create the first one above.",
+  orderCreated:"Order created and posted to the loadboard",
+  fillRequired:"Fill in the required fields: vehicle, pickup/delivery cities and price",
+  vinHint:"VIN should be 17 characters (or leave blank — the driver enters it at pickup)",
+  loadboardTitle:"Loadboard — open loads", loadboardSub:"A carrier books the load. After booking, the order moves to dispatch for driver assignment.",
+  book:"Book this load", bookedMsg:"Load booked — now assign a driver in Dispatch",
+  noLoads:"No open loads. Create an order in the shipper portal.",
+  perMile:"/mi", mi:"mi", pickupOn:"Pickup", deliverBy:"Deliver by",
+  dispatchTitle:"Dispatch (Carrier TMS)", dispatchSub:"Load pipeline from booking to payment. Assign a driver and the load appears in the driver app.",
+  assignDriver:"Assign driver", selectDriver:"— select driver —", assignedMsg:"Driver assigned",
+  driverLabel:"Driver", viewBol:"eBOL", details:"Details",
+  pipe:{posted:"New / on loadboard",booked:"Booked",assigned:"Assigned to driver",picked:"In transit (picked up)",delivered:"Delivered",invoiced:"Invoiced",paid:"Paid"},
+  emptyGroup:"Empty",
+  driverTitle:"Driver App", driverSub:"Pick a load, verify the vehicle and VIN, run the photo inspection and collect a signature.",
+  noDriverLoads:"No loads assigned to a driver yet. Book a load on the loadboard and assign a driver in Dispatch.",
+  vehicleInfo:"Enter Vehicle Info", scanVin:"Scan VIN with camera", saveVehicle:"Save vehicle info",
+  vehicleSaved:"Vehicle info saved", vinScanned:"VIN scanned",
+  scanUnsupported:"Barcode scanning is not available in this browser — enter the VIN manually below.",
+  scanTitle:"Scan VIN", scanHint:"Point the camera at the VIN barcode on the dashboard or door jamb.",
+  scanStop:"Close camera", cameraDenied:"Camera access denied. Enter the VIN manually.",
+  pickupInfo:"Pickup Information", deliveryInfo:"Delivery Information",
+  inspectionPickup:"Pickup inspection", inspectionDelivery:"Delivery inspection",
+  condition:"Vehicle condition", condOk:"No damage", condDamage:"Damage found",
+  damageNotes:"Damage description (required if damage found)",
+  addPhotos:"Add inspection photos", photosCount:"photos",
+  signature:"Signature", signerName:"Printed name", clearSig:"Clear signature",
+  signHere:"Sign with a finger in the box below",
+  confirmPickup:"Confirm pickup", confirmDelivery:"Confirm delivery",
+  needSig:"Signature and printed name are required", needDamage:"Describe the damage",
+  pickupDone:"Pickup confirmed. Load is in transit.", deliveryDone:"Delivery confirmed. Invoice created automatically.",
+  checklist:{vehicle:"Vehicle & VIN verified",photos:"Inspection photos added",sig:"Signature collected"},
+  openBol:"Electronic BOL (eBOL)", downloadBol:"Download eBOL (.html)",
+  invoicesTitle:"Invoices", invoicesSub:"An invoice is created automatically when delivery is confirmed. Send it and mark it paid.",
+  invoice:"Invoice", amount:"Amount", issued:"Issued", due:"Due date", overdue:"Overdue",
+  invStatus:{unpaid:"Not sent",sent:"Sent",paid:"Paid"},
+  sendInvoice:"Send invoice", markPaid:"Mark as paid", invoiceSent:"Invoice sent to the customer",
+  invoicePaid:"Invoice paid", downloadInvoice:"Download invoice (.html)", noInvoices:"No invoices yet — they appear after a load is delivered.",
+  analyticsTitle:"Analytics", analyticsSub:"Summary of loads, revenue and team activity.",
+  statOrders:"Total orders", statActive:"Active loads", statRevenue:"Revenue (paid)", statPending:"Awaiting payment",
+  byStatus:"Loads by status", driversTitle:"Drivers", driverLoads:"loads", activity:"Activity feed",
+  resetDemo:"Reset demo data", resetConfirm:"Reset the demo to its initial data?", resetDone:"Demo reset",
+  showTitle:"Where the database lives",
+  showSteps:[
+    "The database is PostgreSQL hosted on Supabase. It holds orders, drivers, invoices, users, sessions and the activity feed. The company server connects to it over a secure connection.",
+    "Dispatch, driver and shipper sign in from different devices and see the same data. Changes refresh automatically every 15 seconds.",
+    "Inspection photos and signatures are stored inside the order records in the same database. Next step: move photos to Supabase Storage.",
+    "Supabase makes its own database backups, and the button in Analytics downloads a JSON export of all data (admin only)."
+  ],
+  downloadDone:"Database backup is downloading",
+  bolTitle:"Bill of Lading (eBOL)", bolSub:"Electronic bill of lading · HaulLane",
+  invDocTitle:"Invoice", invDocSub:"Vehicle transport invoice · HaulLane",
+  fOrder:"Order", fVehicle:"Vehicle", fVin:"VIN", fPickup:"Pickup", fDelivery:"Delivery",
+  fPrice:"Transport price", fDriver:"Driver", fStatus:"Status",
+  fPickupSig:"Pickup signature", fDeliverySig:"Delivery signature",
+  fCondition:"Condition", fDamage:"Damage", fPhotos:"Inspection photos",
+  notSigned:"— not signed yet —", none:"none",
+  orderDetails:"Order details", close:"Close",
+  demoNote:"Data lives in PostgreSQL on Supabase. The button above downloads a JSON export of the database (admin only).",
+  contactLine:"Contact", notesLine:"Notes"
+}};
+var lang = "ru";
+function t(k){ return L[lang][k]; }
+
+/* ================= Seed data (fictional) ================= */
+function isoOffset(days){ var d=new Date(); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+function seedData(){
+  return {
+    seq: 1048, invSeq: 502,
+    drivers: [
+      {id:"drv1", name:"Alex Morgan", truck:"Peterbilt 579 · 9-car hauler"},
+      {id:"drv2", name:"Jordan Lee", truck:"Kenworth T680 · 7-car hauler"},
+      {id:"drv3", name:"Sam Rivera", truck:"Freightliner Cascadia · 5-car hauler"}
+    ],
+    orders: [
+      {id:"HL-1041", status:"posted", price:650, miles:410, driverId:null,
+       vehicle:{year:"2022",make:"Toyota",model:"Camry",vin:"4T1C11AK8NU012345"},
+       pickup:{name:"Music City Auto Auction",city:"Nashville",state:"TN",address:"1400 Auction Way",contact:"Gate office",phone:"(615) 555-0142",date:isoOffset(1),window:"8 AM–5 PM"},
+       delivery:{name:"Queen City Motors",city:"Charlotte",state:"NC",address:"8820 Independence Blvd",contact:"Receiving",phone:"(704) 555-0119",date:isoOffset(3),window:"9 AM–6 PM"},
+       notes:"Runs and drives. Keys at gate.", pickupInsp:null, deliveryInsp:null},
+      {id:"HL-1042", status:"posted", price:1150, miles:1060, driverId:null,
+       vehicle:{year:"2021",make:"Ford",model:"F-150",vin:"1FTFW1E50MFA67890"},
+       pickup:{name:"Lone Star Dealer Group",city:"Dallas",state:"TX",address:"2210 Stemmons Fwy",contact:"Used car mgr",phone:"(214) 555-0177",date:isoOffset(2),window:"9 AM–4 PM"},
+       delivery:{name:"Desert Auto Exchange",city:"Phoenix",state:"AZ",address:"4550 W Camelback Rd",contact:"Lot attendant",phone:"(602) 555-0133",date:isoOffset(5),window:"8 AM–5 PM"},
+       notes:"Crew cab, lifted. Check height.", pickupInsp:null, deliveryInsp:null},
+      {id:"HL-1043", status:"booked", price:780, miles:660, driverId:null,
+       vehicle:{year:"2023",make:"Tesla",model:"Model 3",vin:"5YJ3E1EA7PF123456"},
+       pickup:{name:"Peachtree EV Center",city:"Atlanta",state:"GA",address:"3100 Peachtree Rd NE",contact:"Delivery team",phone:"(404) 555-0128",date:isoOffset(1),window:"10 AM–3 PM"},
+       delivery:{name:"Private customer",city:"Miami",state:"FL",address:"1200 Biscayne Blvd",contact:"Home delivery",phone:"(305) 555-0161",date:isoOffset(3),window:"Call 1 hr ahead"},
+       notes:"EV — keep charge above 30%.", pickupInsp:null, deliveryInsp:null},
+      {id:"HL-1044", status:"assigned", price:720, miles:525, driverId:"drv1",
+       vehicle:{year:"2020",make:"Jeep",model:"Wrangler",vin:"1C4HJXEN8LW234567"},
+       pickup:{name:"Mile High Off-Road",city:"Denver",state:"CO",address:"7700 E Colfax Ave",contact:"Service desk",phone:"(303) 555-0155",date:isoOffset(0),window:"8 AM–12 PM"},
+       delivery:{name:"Wasatch Auto Sales",city:"Salt Lake City",state:"UT",address:"2900 S State St",contact:"Receiving",phone:"(801) 555-0104",date:isoOffset(2),window:"9 AM–5 PM"},
+       notes:"Soft top installed.", pickupInsp:null, deliveryInsp:null},
+      {id:"HL-1045", status:"picked", price:380, miles:185, driverId:"drv2",
+       vehicle:{year:"2019",make:"Honda",model:"Accord",vin:"1HGCV1F30KA345678"},
+       pickup:{name:"Windy City Auction",city:"Chicago",state:"IL",address:"5100 W Roosevelt Rd",contact:"Gate 3",phone:"(773) 555-0190",date:isoOffset(-1),window:"8 AM–5 PM"},
+       delivery:{name:"Circle City Cars",city:"Indianapolis",state:"IN",address:"6400 E Washington St",contact:"Lot mgr",phone:"(317) 555-0122",date:isoOffset(0),window:"9 AM–6 PM"},
+       notes:"", pickupInsp:{condition:"ok",damage:"",photos:[],signer:"Gate 3 — R. Collins",sig:null,at:isoOffset(-1)}, deliveryInsp:null},
+      {id:"HL-1046", status:"invoiced", price:420, miles:175, driverId:"drv3",
+       vehicle:{year:"2022",make:"BMW",model:"X5",vin:"5UXCR6C05N9L45678"},
+       pickup:{name:"Emerald City BMW",city:"Seattle",state:"WA",address:"1002 Airport Way S",contact:"Pre-owned dept",phone:"(206) 555-0147",date:isoOffset(-9),window:"9 AM–4 PM"},
+       delivery:{name:"Rose City Autohaus",city:"Portland",state:"OR",address:"1800 SE Grand Ave",contact:"Receiving",phone:"(503) 555-0186",date:isoOffset(-8),window:"9 AM–5 PM"},
+       notes:"", pickupInsp:{condition:"ok",damage:"",photos:[],signer:"Pre-owned dept",sig:null,at:isoOffset(-9)},
+       deliveryInsp:{condition:"ok",damage:"",photos:[],signer:"Receiving — M. Chen",sig:null,at:isoOffset(-8)}},
+      {id:"HL-1047", status:"paid", price:350, miles:165, driverId:"drv1",
+       vehicle:{year:"2021",make:"Chevrolet",model:"Silverado",vin:"3GCUYDED8MG567890"},
+       pickup:{name:"Bayou City Trucks",city:"Houston",state:"TX",address:"9900 Gulf Fwy",contact:"Sales office",phone:"(713) 555-0111",date:isoOffset(-14),window:"8 AM–5 PM"},
+       delivery:{name:"Capital City Motors",city:"Austin",state:"TX",address:"5300 S IH-35",contact:"Receiving",phone:"(512) 555-0173",date:isoOffset(-13),window:"9 AM–6 PM"},
+       notes:"", pickupInsp:{condition:"ok",damage:"",photos:[],signer:"Sales office",sig:null,at:isoOffset(-14)},
+       deliveryInsp:{condition:"ok",damage:"",photos:[],signer:"Receiving — J. Ortiz",sig:null,at:isoOffset(-13)}}
+    ],
+    invoices: [
+      {id:"INV-500", orderId:"HL-1046", amount:420, status:"sent", issued:isoOffset(-8), due:isoOffset(-1)},
+      {id:"INV-501", orderId:"HL-1047", amount:350, status:"paid", issued:isoOffset(-13), due:isoOffset(-6)}
+    ],
+    activity: [
+      {at:isoOffset(-1), text:{ru:"HL-1045: pickup подтверждён водителем Jordan Lee",en:"HL-1045: pickup confirmed by Jordan Lee"}},
+      {at:isoOffset(-1), text:{ru:"HL-1044: назначен водитель Alex Morgan",en:"HL-1044: driver Alex Morgan assigned"}},
+      {at:isoOffset(-2), text:{ru:"HL-1043: груз забронирован перевозчиком",en:"HL-1043: load booked by carrier"}},
+      {at:isoOffset(-8), text:{ru:"INV-500 выставлен и отправлен (HL-1046)",en:"INV-500 issued and sent (HL-1046)"}}
+    ]
+  };
+}
+
+/* ================= State ================= */
+var data = seedData(); /* placeholder until boot() loads the server state */
+var ui = { tab:"portal", driverOrderId:null, cond:"ok", photos:[], sigDirty:false, resetArmed:false };
+function save(){
+  /* Debounced sync of the whole state to the server database.
+     The server checks the version (optimistic locking) and the
+     caller's role before writing. */
+  if(saveInFlight){ saveQueued = true; return; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(syncState, 350);
+}
+function syncState(){
+  saveTimer = null; saveInFlight = true;
+  api("/api/state", {method:"PUT", body: JSON.stringify({state: data, version: stateVersion})})
+    .then(function(r){
+      saveInFlight = false;
+      if(r.status === 200){ stateVersion = r.body.version; }
+      else if(r.status === 409 && r.body.state){
+        applyServerState(r.body.state);
+        toast(lang==="ru" ? "Данные обновились на сервере — экран перезагружен" : "Data changed on the server — screen reloaded", "error");
+        render();
+      } else if(r.status === 401){ currentUser = null; showLogin(); }
+      else {
+        toast((lang==="ru" ? "Не сохранено: " : "Not saved: ") + (r.body.error || r.status), "error");
+        boot();
+      }
+      if(saveQueued){ saveQueued = false; save(); }
+    })
+    .catch(function(){
+      saveInFlight = false;
+      toast(lang==="ru" ? "Нет связи с сервером — изменения не сохранены" : "Server unreachable — changes not saved", "error");
+    });
+}
+function logActivity(ru, en){
+  data.activity.unshift({at:new Date().toISOString().slice(0,10), text:{ru:ru, en:en}});
+  if(data.activity.length > 40) data.activity.length = 40;
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ return "$" + Number(n||0).toLocaleString("en-US"); }
+function fmtDate(iso){
+  if(!iso) return "—";
+  var d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString(lang==="ru"?"ru-RU":"en-US",{month:"short",day:"numeric",year:"numeric"});
+}
+function orderById(id){ return data.orders.filter(function(o){return o.id===id;})[0]; }
+function driverById(id){ return data.drivers.filter(function(d){return d.id===id;})[0]; }
+function vehicleName(o){ return [o.vehicle.year,o.vehicle.make,o.vehicle.model].filter(Boolean).join(" "); }
+function toast(msg, type){
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.className = "toast show " + (type||"");
+  clearTimeout(toast._h); toast._h = setTimeout(function(){ el.className = "toast"; }, 3200);
+}
+
+/* ================= Navigation ================= */
+var NAV_ICONS = {
+  portal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+  loadboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg>',
+  dispatch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="17" r="3"/></svg>',
+  driver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+  invoices:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
+  analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'
+};
+var TABS = ["portal","loadboard","dispatch","driver","invoices","analytics"];
+function renderNav(){
+  document.getElementById("bottomnav").innerHTML = visibleTabs().map(function(tab){
+    return '<button class="'+(ui.tab===tab?"on":"")+'" onclick="goTab(\''+tab+'\')">'+
+      NAV_ICONS[tab]+'<span>'+esc(t("nav")[tab])+'</span></button>';
+  }).join("");
+}
+function goTab(tab){ ui.tab = tab; ui.resetArmed = false; render(); window.scrollTo(0,0); }
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l;
+  document.getElementById("lang-ru").className = l==="ru" ? "on" : "";
+  document.getElementById("lang-en").className = l==="en" ? "on" : "";
+  document.getElementById("brand-sub").textContent = t("brandSub");
+  document.getElementById("download-label").textContent =
+    (l==="ru" ? "Выйти" : "Log out") + (currentUser ? " (" + currentUser.username + ")" : "");
+  render();
+}
+
+function heroHtml(){
+  return '<section class="hero"><h2>'+esc(t("heroTitle"))+'</h2><p>'+esc(t("heroText"))+'</p>'+
+    '<div class="flow">'+t("flow").map(function(s){return "<span>"+esc(s)+"</span>";}).join("<i>→</i>")+'</div>'+
+    '<div class="hero-actions">'+
+      '<button class="btn primary" onclick="goTab(\'portal\')">'+esc(t("tryFlow"))+'</button>'+
+      '<button class="btn accent" onclick="downloadDemo()">'+esc(t("download"))+'</button>'+
+      '<button class="btn" onclick="showHowTo()">'+esc(t("howShow"))+'</button>'+
+    '</div></section>';
+}
+function showHowTo(){
+  openModal(t("showTitle"),
+    '<ol class="steps">'+t("showSteps").map(function(s){return "<li><span>"+esc(s)+"</span></li>";}).join("")+'</ol>'+
+    '<div class="btn-row"><button class="btn accent" onclick="downloadDemo()">'+esc(t("download"))+'</button>'+
+    '<button class="btn" onclick="closeModal()">'+esc(t("close"))+'</button></div>');
+}
+
+/* ================= Shared order card ================= */
+function statusBadge(o){ return '<span class="badge b-'+o.status+'">'+esc(t("status")[o.status])+'</span>'; }
+function orderCard(o, actionsHtml){
+  var perMile = o.miles ? (o.price/o.miles) : 0;
+  var drv = o.driverId ? driverById(o.driverId) : null;
+  return '<article class="card">'+
+    '<div class="order-head"><div><div class="order-id">'+esc(o.id)+'</div>'+
+      '<div class="vehicle">'+esc(vehicleName(o))+'</div>'+
+      (o.vehicle.vin ? '<div class="vin">VIN '+esc(o.vehicle.vin)+'</div>' : '')+
+    '</div>'+statusBadge(o)+'</div>'+
+    '<div class="route"><span class="city">'+esc(o.pickup.city)+', '+esc(o.pickup.state)+
+      '<small>'+esc(o.pickup.name)+'</small></span><span class="arrow">→</span>'+
+      '<span class="city">'+esc(o.delivery.city)+', '+esc(o.delivery.state)+
+      '<small>'+esc(o.delivery.name)+'</small></span></div>'+
+    '<div class="meta-row"><span>'+esc(t("pickupOn"))+': <b>'+fmtDate(o.pickup.date)+'</b></span>'+
+      '<span>'+esc(t("deliverBy"))+': <b>'+fmtDate(o.delivery.date)+'</b></span>'+
+      (o.miles ? '<span><b>'+Number(o.miles).toLocaleString()+'</b> '+esc(t("mi"))+'</span>' : '')+
+      (drv ? '<span>'+esc(t("driverLabel"))+': <b>'+esc(drv.name)+'</b></span>' : '')+
+    '</div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
+      '<span class="price">'+money(o.price)+'</span>'+
+      (perMile ? '<span class="per-mile">$'+perMile.toFixed(2)+' '+esc(t("perMile"))+'</span>' : '')+
+    '</div>'+(actionsHtml||"")+'</article>';
+}
+
+/* ================= Portal ================= */
+function field(id,label,type,val,ph){
+  return '<div><label class="f" for="'+id+'">'+esc(label)+'</label>'+
+    '<input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val||"")+'" placeholder="'+esc(ph||"")+'"></div>';
+}
+function placeFields(prefix, title){
+  return '<fieldset><legend>'+esc(title)+'</legend><div class="form-grid">'+
+    '<div class="full sm-full"><label class="f" for="'+prefix+'-name">'+esc(t("placeName"))+'</label>'+
+      '<input id="'+prefix+'-name" type="text"></div>'+
+    field(prefix+"-city", t("city")+" *") + field(prefix+"-state", t("state"), "text", "", "TX")+
+    '<div class="full sm-full"><label class="f" for="'+prefix+'-address">'+esc(t("address"))+'</label>'+
+      '<input id="'+prefix+'-address" type="text"></div>'+
+    field(prefix+"-contact", t("contact")) + field(prefix+"-phone", t("phone"), "tel")+
+    field(prefix+"-date", t("date"), "date") + field(prefix+"-window", t("window"), "text", "", "9 AM–5 PM")+
+  '</div></fieldset>';
+}
+function renderPortal(){
+  var mine = data.orders.slice().reverse();
+  return heroHtml()+
+  '<h2 class="section">'+esc(t("portalTitle"))+'</h2><p class="section-sub">'+esc(t("portalSub"))+'</p>'+
+  '<div class="card" style="margin-bottom:16px"><h3>'+esc(t("newOrder"))+'</h3>'+
+    '<fieldset><legend>'+esc(t("vehicle"))+'</legend><div class="form-grid">'+
+      field("v-year", t("year")+" *", "number", "", "2022")+
+      field("v-make", t("make")+" *", "text", "", "Toyota")+
+      field("v-model", t("model")+" *", "text", "", "Camry")+
+      field("v-vin", t("vin"), "text", "", "17 characters")+
+    '</div><p class="tiny muted" style="margin-top:7px">'+esc(t("vinHint"))+'</p></fieldset>'+
+    placeFields("p", t("pickup")) + placeFields("d", t("delivery"))+
+    '<div class="form-grid">'+
+      field("o-price", t("price")+" *", "number", "", "650")+
+      field("o-miles", t("miles"), "number", "", "410")+
+      '<div class="full sm-full"><label class="f" for="o-notes">'+esc(t("notes"))+'</label>'+
+      '<textarea id="o-notes"></textarea></div>'+
+    '</div>'+
+    '<div class="btn-row"><button class="btn primary block" onclick="createOrder()">'+esc(t("createOrder"))+'</button></div>'+
+  '</div>'+
+  '<h2 class="section" style="font-size:17px">'+esc(t("myOrders"))+' ('+mine.length+')</h2>'+
+  '<div style="height:10px"></div>'+
+  (mine.length ? '<div class="grid">'+mine.map(function(o){
+      return orderCard(o, '<div class="btn-row"><button class="btn small-btn" onclick="showDetails(\''+o.id+'\')">'+esc(t("details"))+'</button>'+
+        '<button class="btn small-btn" onclick="showBol(\''+o.id+'\')">'+esc(t("viewBol"))+'</button></div>');
+    }).join("")+'</div>'
+    : '<div class="empty">'+esc(t("noOrders"))+'</div>');
+}
+function val(id){ var el=document.getElementById(id); return el ? el.value.trim() : ""; }
+function readPlace(prefix){
+  return { name:val(prefix+"-name")||"—", city:val(prefix+"-city"), state:val(prefix+"-state").toUpperCase(),
+    address:val(prefix+"-address"), contact:val(prefix+"-contact"), phone:val(prefix+"-phone"),
+    date:val(prefix+"-date")||isoOffset(1), window:val(prefix+"-window") };
+}
+function createOrder(){
+  var year=val("v-year"), make=val("v-make"), model=val("v-model");
+  var pickup=readPlace("p"), delivery=readPlace("d");
+  var price=parseFloat(val("o-price"));
+  if(!year || !make || !model || !pickup.city || !delivery.city || !(price>0)){
+    toast(t("fillRequired"), "error"); return;
+  }
+  var o = { id:"HL-"+(data.seq++), status:"posted", price:Math.round(price),
+    miles:parseInt(val("o-miles"),10)||0, driverId:null,
+    vehicle:{year:year,make:make,model:model,vin:val("v-vin").toUpperCase()},
+    pickup:pickup, delivery:delivery, notes:val("o-notes"), pickupInsp:null, deliveryInsp:null };
+  data.orders.push(o);
+  logActivity(o.id+": новый заказ опубликован на loadboard ("+vehicleName(o)+")",
+              o.id+": new order posted to the loadboard ("+vehicleName(o)+")");
+  save(); toast(t("orderCreated"), "success"); goTab("loadboard");
+}
+
+/* ================= Loadboard ================= */
+function renderLoadboard(){
+  var loads = data.orders.filter(function(o){return o.status==="posted";});
+  return '<h2 class="section">'+esc(t("loadboardTitle"))+'</h2><p class="section-sub">'+esc(t("loadboardSub"))+'</p>'+
+    (loads.length ? '<div class="grid">'+loads.map(function(o){
+        return orderCard(o, '<div class="btn-row"><button class="btn accent" onclick="bookLoad(\''+o.id+'\')">'+esc(t("book"))+'</button>'+
+          '<button class="btn" onclick="showDetails(\''+o.id+'\')">'+esc(t("details"))+'</button></div>');
+      }).join("")+'</div>'
+      : '<div class="empty">'+esc(t("noLoads"))+'<div class="btn-row" style="justify-content:center">'+
+        '<button class="btn primary" onclick="goTab(\'portal\')">'+esc(t("newOrder"))+'</button></div></div>');
+}
+function bookLoad(id){
+  var o = orderById(id); if(!o || o.status!=="posted") return;
+  o.status = "booked";
+  logActivity(id+": груз забронирован перевозчиком", id+": load booked by carrier");
+  save(); toast(t("bookedMsg"), "success"); goTab("dispatch");
+}
+
+/* ================= Dispatch ================= */
+function renderDispatch(){
+  var groups = ["posted","booked","assigned","picked","delivered","invoiced","paid"];
+  var html = '<h2 class="section">'+esc(t("dispatchTitle"))+'</h2><p class="section-sub">'+esc(t("dispatchSub"))+'</p>';
+  groups.forEach(function(g){
+    var list = data.orders.filter(function(o){return o.status===g;});
+    html += '<div class="pipe-group"><div class="pipe-title">'+esc(t("pipe")[g])+
+      ' <span class="count">'+list.length+'</span></div>';
+    if(!list.length){ html += '<div class="empty" style="padding:14px">'+esc(t("emptyGroup"))+'</div>'; }
+    else {
+      html += '<div class="grid">'+list.map(function(o){
+        var actions = "";
+        if(o.status==="booked" || o.status==="assigned"){
+          actions = '<div class="assign-row"><select id="assign-'+o.id+'" aria-label="'+esc(t("assignDriver"))+'">'+
+            '<option value="">'+esc(t("selectDriver"))+'</option>'+
+            data.drivers.map(function(d){
+              return '<option value="'+d.id+'"'+(o.driverId===d.id?" selected":"")+'>'+esc(d.name)+' — '+esc(d.truck)+'</option>';
+            }).join("")+'</select>'+
+            '<button class="btn primary small-btn" style="flex-shrink:0" onclick="assignDriver(\''+o.id+'\')">'+esc(t("assignDriver"))+'</button></div>';
+        }
+        actions += '<div class="btn-row"><button class="btn small-btn" onclick="showDetails(\''+o.id+'\')">'+esc(t("details"))+'</button>'+
+          '<button class="btn small-btn" onclick="showBol(\''+o.id+'\')">'+esc(t("viewBol"))+'</button>'+
+          ((o.status==="assigned"||o.status==="picked") ?
+            '<button class="btn small-btn primary" onclick="openDriverOrder(\''+o.id+'\')">'+esc(t("nav").driver)+'</button>' : '')+
+          '</div>';
+        return orderCard(o, actions);
+      }).join("")+'</div>';
+    }
+    html += '</div>';
+  });
+  return html;
+}
+function assignDriver(id){
+  var sel = document.getElementById("assign-"+id);
+  var o = orderById(id);
+  if(!o || !sel || !sel.value){ toast(t("selectDriver"), "error"); return; }
+  o.driverId = sel.value; o.status = "assigned";
+  var d = driverById(sel.value);
+  logActivity(id+": назначен водитель "+(d?d.name:""), id+": driver "+(d?d.name:"")+" assigned");
+  save(); toast(t("assignedMsg")+": "+(d?d.name:""), "success"); render();
+}
+function openDriverOrder(id){ ui.driverOrderId = id; resetInspectionUi(); goTab("driver"); }
+
+/* ================= Driver app ================= */
+function resetInspectionUi(){ ui.cond = "ok"; ui.photos = []; ui.sigDirty = false; }
+function driverLoads(){
+  return data.orders.filter(function(o){ return o.status==="assigned" || o.status==="picked"; });
+}
+function renderDriver(){
+  var loads = driverLoads();
+  var html = '<h2 class="section">'+esc(t("driverTitle"))+'</h2><p class="section-sub">'+esc(t("driverSub"))+'</p>';
+  if(!loads.length){
+    return html + '<div class="empty">'+esc(t("noDriverLoads"))+
+      '<div class="btn-row" style="justify-content:center"><button class="btn primary" onclick="goTab(\'loadboard\')">'+
+      esc(t("nav").loadboard)+'</button></div></div>';
+  }
+  if(!ui.driverOrderId || !loads.some(function(o){return o.id===ui.driverOrderId;})){
+    ui.driverOrderId = loads[0].id; resetInspectionUi();
+  }
+  html += '<div class="driver-pick">'+loads.map(function(o){
+    var d = driverById(o.driverId);
+    return '<button class="chip'+(o.id===ui.driverOrderId?" on":"")+'" onclick="pickDriverOrder(\''+o.id+'\')">'+
+      esc(o.id)+' · '+esc(o.pickup.city)+' → '+esc(o.delivery.city)+(d?' · '+esc(d.name):'')+'</button>';
+  }).join("")+'</div>';
+  var o = orderById(ui.driverOrderId);
+  var stage = o.status==="assigned" ? "pickup" : "delivery";
+  html += '<div class="grid" style="grid-template-columns:1fr"><div>'+orderCard(o,"")+'</div></div><div style="height:12px"></div>';
+
+  /* Vehicle info + VIN */
+  html += '<div class="card" style="margin-bottom:12px"><h3>'+esc(t("vehicleInfo"))+'</h3>'+
+    '<div class="form-grid">'+
+      field("dv-year", t("year"), "number", o.vehicle.year)+
+      field("dv-make", t("make"), "text", o.vehicle.make)+
+      field("dv-model", t("model"), "text", o.vehicle.model)+
+      field("dv-vin", t("vin"), "text", o.vehicle.vin)+
+    '</div>'+
+    '<div class="btn-row"><button class="btn" onclick="scanVin()">'+esc(t("scanVin"))+'</button>'+
+    '<button class="btn primary" onclick="saveVehicle(\''+o.id+'\')">'+esc(t("saveVehicle"))+'</button></div></div>';
+
+  /* Pickup / delivery info */
+  html += '<div class="grid" style="margin-bottom:12px">'+
+    placeInfo(t("pickupInfo"), o.pickup) + placeInfo(t("deliveryInfo"), o.delivery) + '</div>';
+
+  /* Inspection */
+  var inspTitle = stage==="pickup" ? t("inspectionPickup") : t("inspectionDelivery");
+  html += '<div class="card"><h3>'+esc(inspTitle)+'</h3>'+
+    '<label class="f">'+esc(t("condition"))+'</label>'+
+    '<div class="seg" style="margin-bottom:12px">'+
+      '<button class="'+(ui.cond==="ok"?"on good":"")+'" onclick="setCond(\'ok\')">'+esc(t("condOk"))+'</button>'+
+      '<button class="'+(ui.cond==="damage"?"on bad":"")+'" onclick="setCond(\'damage\')">'+esc(t("condDamage"))+'</button>'+
+    '</div>'+
+    (ui.cond==="damage" ?
+      '<label class="f" for="dmg-notes">'+esc(t("damageNotes"))+'</label>'+
+      '<textarea id="dmg-notes" placeholder="e.g. scratch on rear bumper, dent on driver door"></textarea><div style="height:10px"></div>' : '')+
+    '<button class="btn block" onclick="document.getElementById(\'photo-input\').click()">'+esc(t("addPhotos"))+
+      (ui.photos.length ? ' ('+ui.photos.length+' '+esc(t("photosCount"))+')' : '')+'</button>'+
+    (ui.photos.length ? '<div class="photos">'+ui.photos.map(function(p){return '<img src="'+p+'" alt="inspection photo">';}).join("")+'</div>' : '')+
+    '<div style="height:14px"></div>'+
+    '<label class="f">'+esc(t("signature"))+' — '+esc(t("signHere"))+'</label>'+
+    '<div class="sig-wrap"><canvas id="sig-pad" width="640" height="300" role="img" aria-label="'+esc(t("signature"))+'"></canvas></div>'+
+    '<div class="btn-row"><button class="btn small-btn" onclick="clearSig()">'+esc(t("clearSig"))+'</button></div>'+
+    '<div style="height:10px"></div>'+
+    field("signer-name", t("signerName")+" *")+
+    '<div style="height:12px"></div>'+
+    '<div id="checklist">'+checklistHtml(o)+'</div>'+
+    '<div class="btn-row"><button class="btn success block" onclick="confirmStage(\''+o.id+'\')">'+
+      esc(stage==="pickup" ? t("confirmPickup") : t("confirmDelivery"))+'</button></div>'+
+    '<div class="btn-row"><button class="btn" onclick="showBol(\''+o.id+'\')">'+esc(t("openBol"))+'</button>'+
+    '<button class="btn" onclick="downloadBol(\''+o.id+'\')">'+esc(t("downloadBol"))+'</button></div>'+
+  '</div>';
+  return html;
+}
+function placeInfo(title, p){
+  var mapQ = encodeURIComponent([p.address,p.city,p.state].filter(Boolean).join(", "));
+  return '<div class="info-box" style="margin-bottom:0"><h4>'+esc(title)+'</h4>'+
+    '<div class="name">'+esc(p.name)+'</div>'+
+    '<p>'+esc(p.address)+'<br>'+esc(p.city)+', '+esc(p.state)+'</p>'+
+    (p.contact||p.phone ? '<p>'+esc(t("contactLine"))+': '+esc(p.contact)+
+      (p.phone ? ' · <a href="tel:'+esc(p.phone.replace(/[^0-9+]/g,""))+'">'+esc(p.phone)+'</a>' : '')+'</p>' : '')+
+    '<p>'+fmtDate(p.date)+(p.window?' · '+esc(p.window):'')+'</p>'+
+    '<p><a href="https://www.google.com/maps/search/?api=1&query='+mapQ+'" target="_blank" rel="noopener">Map ↗</a></p></div>';
+}
+function checklistHtml(o){
+  var vinOk = !!(val("dv-vin") || o.vehicle.vin);
+  var items = [
+    {done:vinOk, label:t("checklist").vehicle},
+    {done:ui.photos.length>0, label:t("checklist").photos},
+    {done:ui.sigDirty, label:t("checklist").sig}
+  ];
+  return items.map(function(i){
+    return '<div class="checkline'+(i.done?" done":"")+'"><span class="dot">'+(i.done?"✓":"")+'</span><span>'+esc(i.label)+'</span></div>';
+  }).join("");
+}
+function refreshChecklist(){
+  var o = orderById(ui.driverOrderId); var el = document.getElementById("checklist");
+  if(o && el) el.innerHTML = checklistHtml(o);
+}
+function pickDriverOrder(id){ ui.driverOrderId = id; resetInspectionUi(); render(); }
+function setCond(c){
+  /* preserve typed damage notes + signer across re-render */
+  var dmg = val("dmg-notes"), signer = val("signer-name");
+  ui.cond = c; render();
+  var dEl=document.getElementById("dmg-notes"); if(dEl) dEl.value=dmg;
+  var sEl=document.getElementById("signer-name"); if(sEl) sEl.value=signer;
+}
+function saveVehicle(id){
+  var o = orderById(id); if(!o) return;
+  o.vehicle = { year:val("dv-year"), make:val("dv-make"), model:val("dv-model"),
+                vin:val("dv-vin").toUpperCase() };
+  save(); toast(t("vehicleSaved"), "success"); refreshChecklist();
+}
+
+/* VIN camera scan (BarcodeDetector when available) */
+var scanStream = null, scanTimer = null;
+function scanVin(){
+  if(!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast(t("scanUnsupported"), "error");
+    var v=document.getElementById("dv-vin"); if(v) v.focus();
+    return;
+  }
+  openModal(t("scanTitle"),
+    '<p class="small muted" style="margin-bottom:10px">'+esc(t("scanHint"))+'</p>'+
+    '<video class="scan" id="scan-video" playsinline muted></video>'+
+    '<div class="btn-row"><button class="btn block" onclick="stopScan();closeModal()">'+esc(t("scanStop"))+'</button></div>');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(stream){
+    scanStream = stream;
+    var video = document.getElementById("scan-video");
+    if(!video){ stopScan(); return; }
+    video.srcObject = stream; video.play();
+    var detector;
+    try { detector = new window.BarcodeDetector({formats:["code_39","code_128","qr_code","data_matrix"]}); }
+    catch(e){ detector = new window.BarcodeDetector(); }
+    scanTimer = setInterval(function(){
+      detector.detect(video).then(function(codes){
+        if(codes && codes.length){
+          var raw = (codes[0].rawValue||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+          if(raw.length >= 11){
+            stopScan(); closeModal();
+            var v=document.getElementById("dv-vin");
+            if(v){ v.value = raw.slice(-17); }
+            toast(t("vinScanned")+": "+raw.slice(-17), "success"); refreshChecklist();
+          }
+        }
+      }).catch(function(){});
+    }, 450);
+  }).catch(function(){ closeModal(); toast(t("cameraDenied"), "error"); });
+}
+function stopScan(){
+  if(scanTimer){ clearInterval(scanTimer); scanTimer=null; }
+  if(scanStream){ scanStream.getTracks().forEach(function(tr){tr.stop();}); scanStream=null; }
+}
+
+/* Inspection photos: compress before storing */
+document.getElementById("photo-input").addEventListener("change", function(e){
+  var files = Array.prototype.slice.call(e.target.files||[]);
+  e.target.value = "";
+  files.forEach(function(f){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max = 900, scale = Math.min(1, max/Math.max(img.width,img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        ui.photos.push(c.toDataURL("image/jpeg",0.72));
+        var dmg=val("dmg-notes"), signer=val("signer-name");
+        render();
+        var dEl=document.getElementById("dmg-notes"); if(dEl) dEl.value=dmg;
+        var sEl=document.getElementById("signer-name"); if(sEl) sEl.value=signer;
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+});
+
+/* Signature pad */
+function initSigPad(){
+  var canvas = document.getElementById("sig-pad");
+  if(!canvas) return;
+  var ctx = canvas.getContext("2d");
+  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#16213a";
+  var drawing = false, last = null;
+  function pos(e){
+    var r = canvas.getBoundingClientRect();
+    return { x:(e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height) };
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault(); drawing = true; last = pos(e);
+    ctx.beginPath(); ctx.arc(last.x,last.y,2.2,0,Math.PI*2); ctx.fillStyle="#16213a"; ctx.fill();
+    if(!ui.sigDirty){ ui.sigDirty = true; refreshChecklist(); }
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if(!drawing) return;
+    var p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+    last = p;
+    if(!ui.sigDirty){ ui.sigDirty = true; refreshChecklist(); }
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    canvas.addEventListener(ev, function(){ drawing = false; });
+  });
+}
+function clearSig(){
+  var canvas = document.getElementById("sig-pad");
+  if(canvas) canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+  ui.sigDirty = false; refreshChecklist();
+}
+function sigDataUrl(){
+  var canvas = document.getElementById("sig-pad");
+  return canvas ? canvas.toDataURL("image/png") : null;
+}
+
+function confirmStage(id){
+  var o = orderById(id); if(!o) return;
+  var signer = val("signer-name");
+  if(!ui.sigDirty || !signer){ toast(t("needSig"), "error"); return; }
+  var damage = ui.cond==="damage" ? val("dmg-notes") : "";
+  if(ui.cond==="damage" && !damage){ toast(t("needDamage"), "error"); return; }
+  /* persist any vehicle edits typed on this screen */
+  o.vehicle = { year:val("dv-year")||o.vehicle.year, make:val("dv-make")||o.vehicle.make,
+                model:val("dv-model")||o.vehicle.model, vin:(val("dv-vin")||o.vehicle.vin).toUpperCase() };
+  var insp = { condition:ui.cond, damage:damage, photos:ui.photos.slice(),
+               signer:signer, sig:sigDataUrl(), at:new Date().toISOString().slice(0,10) };
+  var drv = driverById(o.driverId);
+  if(o.status==="assigned"){
+    o.pickupInsp = insp; o.status = "picked";
+    logActivity(id+": pickup подтверждён"+(drv?" ("+drv.name+")":""),
+                id+": pickup confirmed"+(drv?" ("+drv.name+")":""));
+    save(); resetInspectionUi(); toast(t("pickupDone"), "success"); render();
+  } else if(o.status==="picked"){
+    o.deliveryInsp = insp; o.status = "invoiced";
+    var inv = { id:"INV-"+(data.invSeq++), orderId:id, amount:o.price, status:"unpaid",
+                issued:new Date().toISOString().slice(0,10), due:isoOffset(7) };
+    data.invoices.unshift(inv);
+    logActivity(id+": доставка подтверждена, создан инвойс "+inv.id,
+                id+": delivery confirmed, invoice "+inv.id+" created");
+    save(); resetInspectionUi(); ui.driverOrderId = null;
+    toast(t("deliveryDone"), "success"); goTab("invoices");
+  }
+}
+
+/* ================= Invoices ================= */
+function invoiceOverdue(inv){
+  return inv.status!=="paid" && inv.due < new Date().toISOString().slice(0,10);
+}
+function renderInvoices(){
+  var html = '<h2 class="section">'+esc(t("invoicesTitle"))+'</h2><p class="section-sub">'+esc(t("invoicesSub"))+'</p>';
+  if(!data.invoices.length) return html + '<div class="empty">'+esc(t("noInvoices"))+'</div>';
+  html += '<div class="grid">' + data.invoices.map(function(inv){
+    var o = orderById(inv.orderId);
+    var over = invoiceOverdue(inv);
+    return '<article class="card"><div class="order-head"><div>'+
+      '<div class="order-id">'+esc(inv.id)+' · '+esc(inv.orderId)+'</div>'+
+      '<div class="vehicle">'+esc(o?vehicleName(o):"")+'</div>'+
+      (o?'<div class="small muted">'+esc(o.pickup.city)+', '+esc(o.pickup.state)+' → '+
+         esc(o.delivery.city)+', '+esc(o.delivery.state)+'</div>':'')+
+      '</div><span class="badge '+(over?"b-overdue":"b-"+inv.status)+'">'+
+        esc(over ? t("overdue") : t("invStatus")[inv.status])+'</span></div>'+
+      '<div class="meta-row"><span>'+esc(t("issued"))+': <b>'+fmtDate(inv.issued)+'</b></span>'+
+      '<span>'+esc(t("due"))+': <b>'+fmtDate(inv.due)+'</b></span></div>'+
+      '<div class="price">'+money(inv.amount)+'</div>'+
+      '<div class="btn-row">'+
+        (inv.status==="unpaid" ? '<button class="btn primary" onclick="sendInvoice(\''+inv.id+'\')">'+esc(t("sendInvoice"))+'</button>' : '')+
+        (inv.status!=="paid" ? '<button class="btn success" onclick="payInvoice(\''+inv.id+'\')">'+esc(t("markPaid"))+'</button>' : '')+
+        '<button class="btn" onclick="downloadInvoice(\''+inv.id+'\')">'+esc(t("downloadInvoice"))+'</button>'+
+      '</div></article>';
+  }).join("") + '</div>';
+  return html;
+}
+function invoiceById(id){ return data.invoices.filter(function(i){return i.id===id;})[0]; }
+function sendInvoice(id){
+  var inv = invoiceById(id); if(!inv) return;
+  inv.status = "sent";
+  logActivity(id+" отправлен заказчику", id+" sent to the customer");
+  save(); toast(t("invoiceSent"), "success"); render();
+}
+function payInvoice(id){
+  var inv = invoiceById(id); if(!inv) return;
+  inv.status = "paid";
+  var o = orderById(inv.orderId);
+  if(o && o.status==="invoiced") o.status = "paid";
+  logActivity(id+" оплачен ("+money(inv.amount)+")", id+" paid ("+money(inv.amount)+")");
+  save(); toast(t("invoicePaid"), "success"); render();
+}
+
+/* ================= Analytics ================= */
+function renderAnalytics(){
+  var active = data.orders.filter(function(o){
+    return ["posted","booked","assigned","picked"].indexOf(o.status)>=0; }).length;
+  var paidRev = data.invoices.filter(function(i){return i.status==="paid";})
+    .reduce(function(s,i){return s+i.amount;},0);
+  var pending = data.invoices.filter(function(i){return i.status!=="paid";})
+    .reduce(function(s,i){return s+i.amount;},0);
+  var groups = ["posted","booked","assigned","picked","invoiced","paid"];
+  var maxCount = Math.max(1, Math.max.apply(null, groups.map(function(g){
+    return data.orders.filter(function(o){return o.status===g;}).length; })));
+  var html = '<h2 class="section">'+esc(t("analyticsTitle"))+'</h2><p class="section-sub">'+esc(t("analyticsSub"))+'</p>'+
+  '<div class="stats">'+
+    stat(data.orders.length, t("statOrders")) + stat(active, t("statActive"))+
+    stat(money(paidRev), t("statRevenue")) + stat(money(pending), t("statPending"))+
+  '</div>'+
+  '<div class="grid"><div class="card"><h3>'+esc(t("byStatus"))+'</h3>'+
+    groups.map(function(g){
+      var n = data.orders.filter(function(o){return o.status===g;}).length;
+      return '<div class="bar-row"><span>'+esc(t("pipe")[g])+'</span>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(n/maxCount*100)+'%"></div></div>'+
+        '<b>'+n+'</b></div>';
+    }).join("")+
+  '</div>'+
+  '<div class="card"><h3>'+esc(t("driversTitle"))+'</h3><div class="tbl-scroll"><table class="tbl">'+
+    '<tr><th>'+esc(t("driverLabel"))+'</th><th>'+esc(t("driverLoads"))+'</th><th>'+esc(t("statRevenue"))+'</th></tr>'+
+    data.drivers.map(function(d){
+      var loads = data.orders.filter(function(o){return o.driverId===d.id;});
+      var rev = loads.filter(function(o){return o.status==="paid";})
+        .reduce(function(s,o){return s+o.price;},0);
+      return '<tr><td><b>'+esc(d.name)+'</b><br><span class="muted small">'+esc(d.truck)+'</span></td>'+
+        '<td>'+loads.length+'</td><td>'+money(rev)+'</td></tr>';
+    }).join("")+
+  '</table></div></div></div>'+
+  '<div style="height:12px"></div><div class="card"><h3>'+esc(t("activity"))+'</h3>'+
+    '<ul class="feed">'+data.activity.map(function(a){
+      return '<li><span class="when">'+fmtDate(a.at)+'</span><span>'+esc(a.text[lang]||a.text.en)+'</span></li>';
+    }).join("")+'</ul></div>'+
+  '<div style="height:12px"></div><div class="card"><h3>'+esc(t("showTitle"))+'</h3>'+
+    '<ol class="steps">'+t("showSteps").map(function(s){return "<li><span>"+esc(s)+"</span></li>";}).join("")+'</ol>'+
+    '<div class="btn-row"><button class="btn accent" onclick="downloadDemo()">'+esc(t("download"))+'</button>'+
+    '<button class="btn danger" onclick="resetDemo()">'+
+      esc(ui.resetArmed ? t("resetConfirm") : t("resetDemo"))+'</button></div>'+
+    '<p class="tiny muted" style="margin-top:10px">'+esc(t("demoNote"))+'</p></div>';
+  return html;
+}
+function stat(v,l){ return '<div class="stat"><div class="v">'+esc(v)+'</div><div class="l">'+esc(l)+'</div></div>'; }
+function resetDemo(){
+  if(!ui.resetArmed){ ui.resetArmed = true; render(); return; }
+  ui.resetArmed = false;
+  api("/api/reset", {method:"POST", body:"{}"}).then(function(r){
+    if(r.status === 200 && r.body.state){
+      applyServerState(r.body.state);
+      ui.driverOrderId = null; resetInspectionUi();
+      toast(t("resetDone"), "success"); render();
+    } else {
+      toast(lang==="ru"
+        ? "Сброс запрещён: нужен admin и ALLOW_DEMO_RESET=1 на сервере"
+        : "Reset disabled: requires admin and ALLOW_DEMO_RESET=1 on the server", "error");
+      render();
+    }
+  });
+}
+
+/* ================= Documents (eBOL / invoice) ================= */
+function placeLine(p){
+  return esc(p.name)+'<br>'+esc(p.address)+' '+esc(p.city)+', '+esc(p.state)+
+    (p.contact?'<br>'+esc(t("contactLine"))+': '+esc(p.contact):'')+
+    (p.phone?' · '+esc(p.phone):'')+'<br>'+fmtDate(p.date)+(p.window?' · '+esc(p.window):'');
+}
+function inspLine(insp){
+  if(!insp) return esc(t("notSigned"));
+  var s = esc(insp.signer)+' · '+fmtDate(insp.at)+'<br>'+
+    esc(t("fCondition"))+': '+esc(insp.condition==="damage" ? t("condDamage") : t("condOk"));
+  if(insp.damage) s += '<br>'+esc(t("fDamage"))+': '+esc(insp.damage);
+  if(insp.sig) s += '<br><img class="sig-img" src="'+insp.sig+'" alt="signature">';
+  if(insp.photos && insp.photos.length){
+    s += '<div class="photos">'+insp.photos.map(function(p){
+      return '<img src="'+p+'" alt="inspection photo">'; }).join("")+'</div>';
+  }
+  return s;
+}
+function bolHtml(o){
+  var drv = driverById(o.driverId);
+  return '<div class="doc"><h4>'+esc(t("bolTitle"))+' · '+esc(o.id)+'</h4>'+
+    '<div class="doc-sub">'+esc(t("bolSub"))+'</div><table>'+
+    '<tr><td>'+esc(t("fVehicle"))+'</td><td><b>'+esc(vehicleName(o))+'</b></td></tr>'+
+    '<tr><td>'+esc(t("fVin"))+'</td><td>'+esc(o.vehicle.vin||"—")+'</td></tr>'+
+    '<tr><td>'+esc(t("fPickup"))+'</td><td>'+placeLine(o.pickup)+'</td></tr>'+
+    '<tr><td>'+esc(t("fDelivery"))+'</td><td>'+placeLine(o.delivery)+'</td></tr>'+
+    '<tr><td>'+esc(t("fPrice"))+'</td><td><b>'+money(o.price)+'</b>'+(o.miles?' · '+o.miles+' '+esc(t("mi")):'')+'</td></tr>'+
+    '<tr><td>'+esc(t("fDriver"))+'</td><td>'+esc(drv?drv.name+" — "+drv.truck:"—")+'</td></tr>'+
+    '<tr><td>'+esc(t("fStatus"))+'</td><td>'+esc(t("status")[o.status])+'</td></tr>'+
+    (o.notes?'<tr><td>'+esc(t("notesLine"))+'</td><td>'+esc(o.notes)+'</td></tr>':'')+
+    '<tr><td>'+esc(t("fPickupSig"))+'</td><td>'+inspLine(o.pickupInsp)+'</td></tr>'+
+    '<tr><td>'+esc(t("fDeliverySig"))+'</td><td>'+inspLine(o.deliveryInsp)+'</td></tr>'+
+    '</table></div>';
+}
+function showBol(id){
+  var o = orderById(id); if(!o) return;
+  openModal(t("openBol"), bolHtml(o)+
+    '<div class="btn-row"><button class="btn accent" onclick="downloadBol(\''+id+'\')">'+esc(t("downloadBol"))+'</button>'+
+    '<button class="btn" onclick="closeModal()">'+esc(t("close"))+'</button></div>');
+}
+function showDetails(id){
+  var o = orderById(id); if(!o) return;
+  openModal(t("orderDetails")+" · "+id, bolHtml(o)+
+    '<div class="btn-row"><button class="btn" onclick="closeModal()">'+esc(t("close"))+'</button></div>');
+}
+function invoiceHtml(inv){
+  var o = orderById(inv.orderId);
+  return '<div class="doc"><h4>'+esc(t("invDocTitle"))+' '+esc(inv.id)+'</h4>'+
+    '<div class="doc-sub">'+esc(t("invDocSub"))+'</div><table>'+
+    '<tr><td>'+esc(t("fOrder"))+'</td><td>'+esc(inv.orderId)+'</td></tr>'+
+    (o?'<tr><td>'+esc(t("fVehicle"))+'</td><td>'+esc(vehicleName(o))+'<br>VIN '+esc(o.vehicle.vin||"—")+'</td></tr>'+
+       '<tr><td>'+esc(t("fPickup"))+'</td><td>'+placeLine(o.pickup)+'</td></tr>'+
+       '<tr><td>'+esc(t("fDelivery"))+'</td><td>'+placeLine(o.delivery)+'</td></tr>':'')+
+    '<tr><td>'+esc(t("issued"))+'</td><td>'+fmtDate(inv.issued)+'</td></tr>'+
+    '<tr><td>'+esc(t("due"))+'</td><td>'+fmtDate(inv.due)+'</td></tr>'+
+    '<tr><td>'+esc(t("fStatus"))+'</td><td>'+esc(t("invStatus")[inv.status])+'</td></tr>'+
+    '<tr><td>'+esc(t("amount"))+'</td><td><b style="font-size:18px">'+money(inv.amount)+'</b></td></tr>'+
+    '</table></div>';
+}
+
+/* ================= Downloads ================= */
+function downloadFile(filename, content, type){
+  var blob = new Blob([content], {type:type||"text/html;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function standaloneDoc(title, bodyHtml){
+  return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title>'+
+    '<style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#edf0f5;margin:0;padding:18px}'+
+    '.doc{background:#fff;color:#16213a;border:1px solid #d7deeb;border-radius:12px;padding:20px;max-width:680px;margin:0 auto;font-size:14px;line-height:1.55}'+
+    '.doc h4{font-size:17px;margin:0 0 2px}.doc-sub{color:#66738c;font-size:12px;margin-bottom:12px}'+
+    '.doc table{width:100%;border-collapse:collapse}.doc td{padding:7px 4px;border-bottom:1px solid #e6ebf4;vertical-align:top}'+
+    '.doc td:first-child{color:#66738c;width:36%;font-weight:600}img.sig-img{max-width:220px;height:64px;object-fit:contain}'+
+    '.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.photos img{width:84px;height:84px;object-fit:cover;border-radius:8px}</style>'+
+    '</head><body>'+bodyHtml+'</body></html>';
+}
+function downloadBol(id){
+  var o = orderById(id); if(!o) return;
+  downloadFile("haullane-bol-"+id+".html", standaloneDoc("BOL "+id, bolHtml(o)));
+}
+function downloadInvoice(id){
+  var inv = invoiceById(id); if(!inv) return;
+  downloadFile("haullane-invoice-"+id+".html", standaloneDoc("Invoice "+id, invoiceHtml(inv)));
+}
+/* Download a backup copy of the server database (admin only) */
+function downloadDemo(){
+  if(!currentUser || currentUser.role !== "admin"){
+    toast(lang==="ru" ? "Копию базы может скачать только admin" : "Only admin can download the database backup", "error");
+    return;
+  }
+  window.location.href = "/api/admin/backup";
+  toast(t("downloadDone"), "success");
+}
+
+/* ================= Modal + render ================= */
+function openModal(title, bodyHtml){
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHtml;
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){
+  stopScan();
+  document.getElementById("modal").classList.remove("open");
+  document.getElementById("modal-body").innerHTML = "";
+}
+function render(){
+  renderNav();
+  var app = document.getElementById("app");
+  if(ui.tab==="portal") app.innerHTML = renderPortal();
+  else if(ui.tab==="loadboard") app.innerHTML = renderLoadboard();
+  else if(ui.tab==="dispatch") app.innerHTML = renderDispatch();
+  else if(ui.tab==="driver") app.innerHTML = renderDriver();
+  else if(ui.tab==="invoices") app.innerHTML = renderInvoices();
+  else app.innerHTML = renderAnalytics();
+  if(ui.tab==="driver") initSigPad();
+}
+setLang("ru");
+boot();
+</script>
+</body>
+</html>

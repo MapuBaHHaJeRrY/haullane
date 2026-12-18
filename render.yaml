@@ -1,0 +1,26 @@
+# Render Blueprint for HaulLane (Supabase/PostgreSQL edition).
+# In Render: New -> Blueprint -> connect the GitHub repo with this file.
+# Render will ask for the secret values marked sync: false.
+services:
+  - type: web
+    name: haullane
+    runtime: node
+    plan: free # sleeps after ~15 min idle; upgrade to starter ($7/mo) for the customer
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_URL
+        sync: false # Supabase Session pooler connection string with your DB password
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DISPATCHER_PASSWORD
+        sync: false
+      - key: DRIVER_PASSWORD
+        sync: false
+      - key: SHIPPER_PASSWORD
+        sync: false

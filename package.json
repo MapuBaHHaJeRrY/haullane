@@ -1,0 +1,1 @@
+{"dependencies":{"pg":"^8.13.0"},"description":"HaulLane auto transport suite — production server on PostgreSQL (Supabase), login and roles.","engines":{"node":">=18"},"name":"haullane-supabase","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
